@@ -9,14 +9,15 @@ import { PublicEventPage } from 'features/public/pages/PublicEventPage';
 import { ApiClientError } from 'core/api/errors';
 
 type Props = {
-  params: {
+  params: Promise<{
     eventId: string;
-    orgId: number;
-  };
+    orgId: string;
+  }>;
 };
 
-export default async function Page({ params: { eventId, orgId } }: Props) {
-  const headersList = headers();
+export default async function Page({ params }: Props) {
+  const { eventId, orgId } = await params;
+  const headersList = await headers();
   const headersEntries = headersList.entries();
   const headersObject = Object.fromEntries(headersEntries);
   const apiClient = new BackendApiClient(headersObject);

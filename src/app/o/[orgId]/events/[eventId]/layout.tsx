@@ -12,24 +12,25 @@ import { getSeoTags } from 'utils/seoTags';
 import { ApiClientError } from 'core/api/errors';
 
 type Props = PropsWithChildren<{
-  params: {
-    eventId: number;
-    orgId: number;
-  };
+  params: Promise<{
+    eventId: string;
+    orgId: string;
+  }>;
 }>;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const headersList = headers();
+  const { eventId, orgId } = await params;
+  const headersList = await headers();
   const headersEntries = headersList.entries();
   const headersObject = Object.fromEntries(headersEntries);
   const apiClient = new BackendApiClient(headersObject);
 
   try {
     const event = await apiClient.get<ZetkinEvent>(
-      `/api/orgs/${params.orgId}/actions/${params.eventId}`
+      `/api/orgs/${orgId}/actions/${eventId}`
     );
 
-    const lang = getBrowserLanguage(headers().get('accept-language') || '');
+    const lang = getBrowserLanguage(headersList.get('accept-language') || '');
     const messages = await getMessages(lang);
 
     const baseTitle =
@@ -61,14 +62,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const EventLayout: FC<Props> = async ({ children, params }) => {
-  const headersList = headers();
+  const { eventId, orgId } = await params;
+  const headersList = await headers();
   const headersEntries = headersList.entries();
   const headersObject = Object.fromEntries(headersEntries);
   const apiClient = new BackendApiClient(headersObject);
 
   try {
     const event = await apiClient.get<ZetkinEvent>(
-      `/api/orgs/${params.orgId}/actions/${params.eventId}`
+      `/api/orgs/${orgId}/actions/${eventId}`
     );
 
     return (
