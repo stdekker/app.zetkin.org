@@ -6,17 +6,19 @@ import UnsubscribedPage from 'features/public/pages/UnsubscribedPage';
 import { ZetkinOrganization } from 'utils/types/zetkin';
 
 type PageProps = {
-  params: {
+  params: Promise<{
     orgId: string;
-  };
-  searchParams: {
+  }>;
+  searchParams: Promise<{
     senderEmail?: string;
     senderName?: string;
-  };
+  }>;
 };
 
-export default async function Page({ params, searchParams }: PageProps) {
-  const headersList = headers();
+export default async function Page(props: PageProps) {
+  const { orgId } = await props.params;
+  const searchParams = await props.searchParams;
+  const headersList = await headers();
   const headersEntries = headersList.entries();
   const headersObject = Object.fromEntries(headersEntries);
   const apiClient = new BackendApiClient(headersObject);
@@ -31,7 +33,7 @@ export default async function Page({ params, searchParams }: PageProps) {
       );
     } else {
       const org = await apiClient.get<ZetkinOrganization>(
-        `/api/orgs/${params.orgId}`
+        `/api/orgs/${orgId}`
       );
 
       return <UnsubscribedPage org={org} />;

@@ -10,14 +10,14 @@ import { AppSession } from 'utils/types';
 import requiredEnvVar from 'utils/requiredEnvVar';
 
 type PageProps = {
-  params: {
+  params: Promise<{
     orgId: string;
-  };
+  }>;
 };
 
 export default async function Page({ params }: PageProps) {
-  const { orgId } = params;
-  const headersList = headers();
+  const { orgId } = await params;
+  const headersList = await headers();
   const headersEntries = headersList.entries();
   const headersObject = Object.fromEntries(headersEntries);
   const apiClient = new BackendApiClient(headersObject);
@@ -27,7 +27,7 @@ export default async function Page({ params }: PageProps) {
     user = await apiClient.get<ZetkinUser>('/api/users/me');
   } catch (e) {
     user = null;
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const session = await getIronSession<AppSession>(cookieStore, {
       cookieName: 'zsid',
       password: requiredEnvVar('SESSION_PASSWORD'),
