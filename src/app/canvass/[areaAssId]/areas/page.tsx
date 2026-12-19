@@ -7,14 +7,14 @@ import CanvassSelectAreaPage from 'features/canvass/components/CanvassSelectArea
 import { ApiClientError } from 'core/api/errors';
 
 interface PageProps {
-  params: {
-    areaAssId: number;
-  };
+  params: Promise<{
+    areaAssId: string;
+  }>;
 }
 
 export default async function Page({ params }: PageProps) {
-  const { areaAssId } = params;
-  const headersList = headers();
+  const { areaAssId } = await params;
+  const headersList = await headers();
   const headersEntries = headersList.entries();
   const headersObject = Object.fromEntries(headersEntries);
   const apiClient = new BackendApiClient(headersObject);
@@ -22,7 +22,9 @@ export default async function Page({ params }: PageProps) {
   try {
     const me = await apiClient.get<ZetkinOrganization>(`/api/users/me`);
 
-    return <CanvassSelectAreaPage areaAssId={areaAssId} myUserId={me.id} />;
+    return (
+      <CanvassSelectAreaPage areaAssId={Number(areaAssId)} myUserId={me.id} />
+    );
   } catch (err) {
     if (err instanceof ApiClientError && err.status === 401) {
       return redirect(`/login?redirect=/canvass/${areaAssId}`);
