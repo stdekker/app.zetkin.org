@@ -1,17 +1,14 @@
-'use server';
-
-import { FC } from 'react';
-
 import PublicOrgPage from 'features/public/pages/PublicOrgPage';
 
 type Props = {
-  params: {
-    orgId: number;
-  };
+  params: Promise<{
+    orgId: string;
+  }>;
 };
 
-const Page: FC<Props> = ({ params }) => {
-  return <PublicOrgPage orgId={params.orgId} />;
+const Page = async ({ params }: Props) => {
+  const { orgId } = await params;
+  return <PublicOrgPage orgId={Number(orgId)} />;
 };
 
 export default Page;
