@@ -12,21 +12,20 @@ import { ApiClientError } from 'core/api/errors';
 
 type Props = {
   children: ReactNode;
-  params: {
-    orgId: number;
-  };
+  params: Promise<{
+    orgId: string;
+  }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const headersList = headers();
+  const { orgId } = await params;
+  const headersList = await headers();
   const headersEntries = headersList.entries();
   const headersObject = Object.fromEntries(headersEntries);
   const apiClient = new BackendApiClient(headersObject);
 
   try {
-    const org = await apiClient.get<ZetkinOrganization>(
-      `/api/orgs/${params.orgId}`
-    );
+    const org = await apiClient.get<ZetkinOrganization>(`/api/orgs/${orgId}`);
 
     const baseTags = getSeoTags(org.title, '', `/o/${org.id}`);
     return {
@@ -46,15 +45,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const OrgLayout: FC<Props> = async ({ children, params }) => {
-  const headersList = headers();
+  const { orgId } = await params;
+  const headersList = await headers();
   const headersEntries = headersList.entries();
   const headersObject = Object.fromEntries(headersEntries);
   const apiClient = new BackendApiClient(headersObject);
 
   try {
-    const org = await apiClient.get<ZetkinOrganization>(
-      `/api/orgs/${params.orgId}`
-    );
+    const org = await apiClient.get<ZetkinOrganization>(`/api/orgs/${orgId}`);
 
     return (
       <HomeThemeProvider>
