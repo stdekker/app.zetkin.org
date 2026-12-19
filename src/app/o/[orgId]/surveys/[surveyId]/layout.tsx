@@ -14,14 +14,14 @@ import { getSeoTags } from 'utils/seoTags';
 
 type Props = {
   children: ReactNode;
-  params: {
+  params: Promise<{
     orgId: string;
     surveyId: string;
-  };
+  }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { orgId, surveyId } = params;
+  const { orgId, surveyId } = await params;
   const apiClient = new BackendApiClient({});
 
   let survey: ZetkinSurveyExtended;
@@ -48,12 +48,12 @@ const SurveyLayout: FC<Props> = async ({
   children,
   params,
 }): Promise<ReactElement> => {
-  const headersList = headers();
+  const headersList = await headers();
   const headersEntries = headersList.entries();
   const headersObject = Object.fromEntries(headersEntries);
   const apiClient = new BackendApiClient(headersObject);
 
-  const { orgId, surveyId } = params;
+  const { orgId, surveyId } = await params;
 
   let survey: ZetkinSurveyExtended;
   try {

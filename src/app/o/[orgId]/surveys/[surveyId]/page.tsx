@@ -10,19 +10,19 @@ import { ZetkinSurveyExtended, ZetkinUser } from 'utils/types/zetkin';
 import { ApiClientError } from 'core/api/errors';
 
 type Props = {
-  params: {
+  params: Promise<{
     orgId: string;
     surveyId: string;
-  };
+  }>;
 };
 
 const Page: FC<Props> = async ({ params }) => {
-  const headersList = headers();
+  const headersList = await headers();
   const headersEntries = headersList.entries();
   const headersObject = Object.fromEntries(headersEntries);
   const apiClient = new BackendApiClient(headersObject);
 
-  const { orgId, surveyId } = params;
+  const { orgId, surveyId } = await params;
 
   const privacyUrl =
     process.env.ZETKIN_PRIVACY_POLICY_LINK || 'https://zetkin.org/privacy';
