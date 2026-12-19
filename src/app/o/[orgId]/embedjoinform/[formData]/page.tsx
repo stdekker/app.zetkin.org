@@ -7,13 +7,13 @@ import { EmbeddedJoinFormData } from 'features/joinForms/types';
 import { getNonce } from 'core/utils/getNonce';
 
 type PageProps = {
-  params: {
+  params: Promise<{
     formData: string;
     orgId: string;
-  };
-  searchParams: {
+  }>;
+  searchParams: Promise<{
     stylesheet?: string;
-  };
+  }>;
 };
 
 function sanitizeUrl(urlStr: string): string {
@@ -21,7 +21,8 @@ function sanitizeUrl(urlStr: string): string {
 }
 
 export default async function Page({ params, searchParams }: PageProps) {
-  const { formData } = params;
+  const { formData } = await params;
+  const { stylesheet } = await searchParams;
 
   try {
     const formDataStr = decodeURIComponent(formData);
@@ -31,17 +32,18 @@ export default async function Page({ params, searchParams }: PageProps) {
       Iron.defaults
     )) as EmbeddedJoinFormData;
 
-    const nonce = getNonce(Object.fromEntries(headers().entries()));
+    const headersList = await headers();
+    const nonce = getNonce(Object.fromEntries(headersList.entries()));
 
     return (
       <div>
         <EmbeddedJoinForm encrypted={formDataStr} fields={formDataObj.fields} />
-        {searchParams.stylesheet && (
+        {stylesheet && (
           <style nonce={nonce}>{`@import url(${sanitizeUrl(
-            searchParams.stylesheet
+            stylesheet
           )})`}</style>
         )}
-        {!searchParams.stylesheet && (
+        {!stylesheet && (
           <style nonce={nonce}>{`
             body {
               padding: 0.5rem;
