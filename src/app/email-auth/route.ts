@@ -63,7 +63,7 @@ export async function GET(request: NextRequest) {
       }
     );
 
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     cookieStore.set({
       name: 'zsid',
       value: sealedSession,

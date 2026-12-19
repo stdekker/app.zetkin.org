@@ -5,15 +5,15 @@ import redirectIfLoginNeeded from 'core/utils/redirectIfLoginNeeded';
 import BackendApiClient from 'core/api/client/BackendApiClient';
 
 interface PageProps {
-  params: {
+  params: Promise<{
     token: string;
-  };
+  }>;
 }
 export default async function Page({ params }: PageProps) {
   await redirectIfLoginNeeded();
 
-  const { token } = params;
-  const headersList = headers();
+  const { token } = await params;
+  const headersList = await headers();
   const headersEntries = headersList.entries();
   const headersObject = Object.fromEntries(headersEntries);
   const apiClient = new BackendApiClient(headersObject);
