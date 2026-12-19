@@ -63,13 +63,14 @@ export const getSeoTags = (
   };
 };
 
-export const getOrganizationOpenGraphTags = (
+export const getOrganizationOpenGraphTags = async (
   org: ZetkinOrganization
-): OpenGraph => {
+): Promise<OpenGraph> => {
+  const headersList = await headers();
   let regionNames: Intl.DisplayNames;
   try {
     regionNames = new Intl.DisplayNames(
-      [headers().get('accept-language')?.split('-')[0] || 'en'],
+      [headersList.get('accept-language')?.split('-')[0] || 'en'],
       { type: 'region' }
     );
   } catch (_e) {
