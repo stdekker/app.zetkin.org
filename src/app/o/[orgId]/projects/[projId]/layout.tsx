@@ -12,20 +12,21 @@ import { getOrganizationOpenGraphTags, getSeoTags } from 'utils/seoTags';
 
 type Props = {
   children: ReactNode;
-  params: {
-    orgId: number;
-    projId: number;
-  };
+  params: Promise<{
+    orgId: string;
+    projId: string;
+  }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const headersList = headers();
+  const { orgId, projId } = await params;
+  const headersList = await headers();
   const headersEntries = headersList.entries();
   const headersObject = Object.fromEntries(headersEntries);
   const apiClient = new BackendApiClient(headersObject);
 
   const project = await apiClient.get<ZetkinProject>(
-    `/api/orgs/${params.orgId}/campaigns/${params.projId}`
+    `/api/orgs/${orgId}/campaigns/${projId}`
   );
 
   const baseTags = getSeoTags(
@@ -44,14 +45,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const MyHomeLayout: FC<Props> = async ({ children, params }) => {
-  const headersList = headers();
+  const { orgId, projId } = await params;
+  const headersList = await headers();
   const headersEntries = headersList.entries();
   const headersObject = Object.fromEntries(headersEntries);
   const apiClient = new BackendApiClient(headersObject);
 
   try {
     const project = await apiClient.get<ZetkinProject>(
-      `/api/orgs/${params.orgId}/campaigns/${params.projId}`
+      `/api/orgs/${orgId}/campaigns/${projId}`
     );
 
     return (
