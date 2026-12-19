@@ -52,7 +52,7 @@ export async function GET(
   }
 
   const lang =
-    user?.lang || getBrowserLanguage(headers().get('accept-language') || '');
+    user?.lang || getBrowserLanguage(headerList.get('accept-language') || '');
 
   const ics = await icsFromEvents(
     project.title,
